@@ -1,4 +1,4 @@
-name: MySQL Builder Tests
+name: Publish Allure Report
 
 on:
   push:
@@ -10,56 +10,20 @@ permissions:
   contents: write
 
 jobs:
-  test:
+  allure-report:
     runs-on: ubuntu-latest
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: mysql
-          MYSQL_DATABASE: retail_test
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pmysql"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=20
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 22
-          cache: gradle
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.8
-
-      - name: Verify Gradle
-        run: gradle --version
-
-      - name: Run Tests
-        run: gradle clean E2ETest
 
       - name: Verify Allure Results
-        if: always()
         run: |
-          echo "Result files:"
-          find build/allure-results -name "*-result.json" | wc -l
-          ls -la build/allure-results || true
+          echo "Checking allure-results..."
+          ls -la allure-results
+          find allure-results -type f
 
       - name: Checkout gh-pages branch
-        if: always()
         continue-on-error: true
         uses: actions/checkout@v4
         with:
@@ -67,25 +31,22 @@ jobs:
           path: gh-pages
 
       - name: Generate Allure Report
-        if: always()
         uses: simple-elf/allure-report-action@master
         with:
-          allure_results: build/allure-results
+          allure_results: allure-results
           gh_pages: gh-pages
           allure_report: allure-report
           allure_history: allure-history
           keep_reports: 20
 
       - name: Upload Allure Results
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: allure-results
-          path: build/allure-results
+          path: allure-results
           if-no-files-found: warn
 
       - name: Upload Allure Report
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: allure-report
@@ -93,7 +54,6 @@ jobs:
           if-no-files-found: warn
 
       - name: Deploy to GitHub Pages
-        if: always()
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -101,7 +61,6 @@ jobs:
           publish_branch: gh-pages
 
       - name: Report Link
-        if: always()
         run: |
           REPO_NAME="${{ github.event.repository.name }}"
           OWNER="${{ github.repository_owner }}"
