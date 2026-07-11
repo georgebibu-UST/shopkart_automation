@@ -40,18 +40,23 @@ jobs:
           java-version: 17
           cache: gradle
 
-      - name: Make Gradle executable
-        run: chmod +x gradlew
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.8
+
+      - name: Verify Gradle
+        run: gradle --version
 
       - name: Run Tests
-        run: ./gradlew clean E2ETest
+        run: gradle clean E2ETest
 
       - name: Verify Allure Results
         if: always()
         run: |
           echo "Result files:"
           find build/allure-results -name "*-result.json" | wc -l
-          ls -la build/allure-results
+          ls -la build/allure-results || true
 
       - name: Checkout gh-pages branch
         if: always()
