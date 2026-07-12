@@ -17,6 +17,7 @@ val testcontainersVersion = "2.0.5"
 val flywayVersion = "10.22.0"
 val postgresqlVersion = "42.7.4"
 val mysqlVersion = "8.4.0"
+val restAssuredVersion = "5.5.3"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_22
@@ -32,7 +33,6 @@ dependencies {
     testImplementation(platform("io.cucumber:cucumber-bom:$cucumberVersion"))
     testImplementation(platform("io.qameta.allure:allure-bom:$allureVersion"))
     testImplementation(platform("org.testcontainers:testcontainers-bom:$testcontainersVersion"))
-
     testImplementation("org.seleniumhq.selenium:selenium-java:$seleniumVersion")
     testImplementation("com.codeborne:selenide:$selenideVersion")
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -50,6 +50,9 @@ dependencies {
     testImplementation("org.flywaydb:flyway-core:$flywayVersion")
     testImplementation("org.flywaydb:flyway-mysql:$flywayVersion")
     testImplementation("com.mysql:mysql-connector-j:$mysqlVersion")
+    testImplementation("io.rest-assured:rest-assured:$restAssuredVersion")
+    testImplementation("io.rest-assured:json-path:$restAssuredVersion")
+    testImplementation("io.rest-assured:xml-path:$restAssuredVersion")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -59,18 +62,50 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
-    systemProperty("baseUrl", providers.gradleProperty("baseUrl").orElse("http://localhost:5173").get())
-    systemProperty("headless", providers.gradleProperty("headless").orElse("false").get())
-    systemProperty("browser", providers.gradleProperty("browser").orElse("chrome").get())
-    systemProperty("build.label", providers.gradleProperty("buildLabel").orElse("gradle-local").get())
+
+    systemProperty(
+        "baseUrl",
+        providers.gradleProperty("baseUrl")
+            .orElse("http://localhost:5173")
+            .get()
+    )
+
+    systemProperty(
+        "headless",
+        providers.gradleProperty("headless")
+            .orElse("false")
+            .get()
+    )
+
+    systemProperty(
+        "browser",
+        providers.gradleProperty("browser")
+            .orElse("chrome")
+            .get()
+    )
+
+    systemProperty(
+        "build.label",
+        providers.gradleProperty("buildLabel")
+            .orElse("gradle-local")
+            .get()
+    )
+
     systemProperty("cucumber.publish.quiet", "true")
+
     systemProperty(
         "allure.results.directory",
-        layout.buildDirectory.dir("allure-results").get().asFile.absolutePath
+        layout.buildDirectory
+            .dir("allure-results")
+            .get()
+            .asFile
+            .absolutePath
     )
+
     testLogging {
         events("passed", "skipped", "failed")
-        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT
+        exceptionFormat =
+            org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT
     }
 }
 
@@ -80,11 +115,19 @@ fun Test.useProjectTestClasses() {
 }
 
 val E2ETest by tasks.registering(Test::class) {
-    description = "Runs the safe no-browser Week 6 Day 1 structure checks."
+    description = "Runs the ShopKart end-to-end test."
     group = "verification"
     useProjectTestClasses()
     useJUnitPlatform()
     include("**/E2ETest.class")
+}
+
+val ShopKartAPITest by tasks.registering(Test::class) {
+    description = "Runs ShopKart API tests"
+    group = "verification"
+    useProjectTestClasses()
+    useJUnitPlatform()
+    include("**/ShopKartAPITest.class")
 }
 
 tasks.test {
