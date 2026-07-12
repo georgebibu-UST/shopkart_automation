@@ -1,0 +1,4 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","153","canSearchProducts()","","2026-07-12","passed","2026-07-12","","com.shopkart.APIs.ShopKartAPITest","com.shopkart.APIs.ShopKartAPITest","canSearchProducts"
+"","1797","userCanLogin()","","2026-07-12","passed","2026-07-12","","com.shopkart.APIs.ShopKartAPITest","com.shopkart.APIs.ShopKartAPITest","userCanLogin"
+"","6370","endToEnd()","","2026-07-12","passed","2026-07-12","","com.shopkart.tests.E2ETest","com.shopkart.tests.E2ETest","endToEnd"

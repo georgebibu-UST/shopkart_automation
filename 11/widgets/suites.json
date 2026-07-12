@@ -1,0 +1,1 @@
+{"total":2,"items":[{"uid":"99b4e24efbb7cb000c24d3b19e964ac9","name":"com.shopkart.APIs.ShopKartAPITest","statistic":{"failed":0,"broken":0,"skipped":0,"passed":2,"unknown":0,"total":2}},{"uid":"366f86c6b7be79ea0cadf738992048fa","name":"com.shopkart.tests.E2ETest","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}}]}
